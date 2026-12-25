@@ -1137,7 +1137,7 @@
                       "en": "GRA Master (Max RM2,500.00/person for two (2) years)"
                     },
                     "row_constraints": {
-                      "per_person_per_year_max": 2500,
+                      "per_person_per_month_max": 2500,
                       "max_duration_years": 2,
                       "currency": "MYR"
                     },
@@ -1150,7 +1150,7 @@
                       "en": "GRA PhD (Max RM3,000.00/person for 3 years)"
                     },
                     "row_constraints": {
-                      "per_person_per_year_max": 3000,
+                      "per_person_per_month_max": 3000,
                       "max_duration_years": 3,
                       "currency": "MYR"
                     },

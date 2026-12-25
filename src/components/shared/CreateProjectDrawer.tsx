@@ -518,9 +518,9 @@ export function CreateProjectDrawer({
                 <li>Industry collaboration required (LOI/MoU/MoA)</li>
                 <li>Patent search via lens.org required</li>
                 <li>Minimum 1 IP filing required (priority: patent)</li>
-                <li>Return of Value (ROV) mandatory — 3-year post-completion monitoring</li>
+                <li>Return of Value (ROV) mandatory, with 3-year post-completion monitoring</li>
                 <li>Mentor required for Associate Professor and below</li>
-                <li>Maximum 3 GET projects as PI across your entire career</li>
+                <li>Maximum 3 projects as PI across your entire career, FRGS and GET counted together</li>
               </ul>
             </div>
           )}

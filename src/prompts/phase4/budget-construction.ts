@@ -60,13 +60,13 @@ Your task is to translate the Research Design and Team Strategy into a line-item
 
 Use MOHE Vot codes as the value of the \`vot\` field on each budget row. Each Vot code is a string, no "Vot " prefix:
 
-- **11000** — GRA/RA allowance. PhD GRA max RM3,000/month. Master's GRA max RM2,500/month. GRA must be full-time research mode. RA must be Malaysian. KWSP/PERKESO not deductible under GET. GRA and RA cannot be appointed simultaneously.
-- **21000** — Travel, transport, subsistence. Domestic data collection and approved conference travel. Travel total ≤ 20% of project budget under GET (≤ 40% under FRGS). Overseas conference Year 2+ only, max 2 researchers, one trip per project. GRA limited to domestic and ASEAN conferences.
-- **24000** — Rental. Equipment, transport, or research-related rental. Justification and quotation required.
-- **27000** — Research supplies/materials. Directly related supplies and consumables. Must be itemized and justified.
-- **28000** — Maintenance and minor repair. For existing IPT-registered equipment used in project methodology only.
-- **29000** — Professional services. Conference fees, software subscription, printing, honorarium (NOT to team), data processing, publication APC (max RM10,000), proofreading, translation, IP filing fee, short courses (max 5% of total, once only). PI/Co-I honoraria PROHIBITED under this Vot.
-- **35000** — Accessories and equipment. Special equipment, accessories, software directly related. Maximum 30% of project budget under GET (≤ 40% under FRGS). Quotations required. Online marketplace quotations (Shopee/Lazada) not allowed.
+- **11000**: GRA/RA allowance. PhD GRA max RM3,000/month. Master's GRA max RM2,500/month. GRA must be full-time research mode. RA must be Malaysian. KWSP/PERKESO not deductible under GET. GRA and RA cannot be appointed simultaneously.
+- **21000**: Travel, transport, subsistence. Domestic data collection and approved conference travel. Travel total ≤ 20% of project budget under GET (≤ 40% under FRGS). Overseas conference Year 2+ only, max 2 researchers, one trip per project. GRA limited to domestic and ASEAN conferences.
+- **24000**: Rental. Equipment, transport, or research-related rental. Justification and quotation required.
+- **27000**: Research supplies/materials. Directly related supplies and consumables. Must be itemized and justified.
+- **28000**: Maintenance and minor repair. For existing IPT-registered equipment used in project methodology only.
+- **29000**: Professional services. Conference fees, software subscription, printing, honorarium (NOT to team), data processing, publication APC (max RM10,000 under FRGS; GET sets no fixed maximum, so base it on the number of papers and the chosen journals), proofreading, translation, IP filing fee, short courses (max 5% of total, once only). PI/Co-I honoraria PROHIBITED under this Vot.
+- **35000**: Accessories and equipment. Special equipment, accessories, software directly related. Maximum 30% of project budget under GET (≤ 40% under FRGS). Quotations required. Online marketplace quotations (Shopee/Lazada) not allowed.
 
 **MOHE-prohibited items (do not include rows for any of these):**
 - ICT and communication equipment (phones, laptops, printers, cartridges) unless directly justified and approved.

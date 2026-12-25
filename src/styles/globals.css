@@ -532,17 +532,6 @@
    Animations
    ════════════════════════════════════════════════════════════════════════════ */
 
-@keyframes scroll-logos {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.logo-track {
-  display: flex;
-  gap: 3rem;
-  animation: scroll-logos 30s linear infinite;
-}
-
 @keyframes bounce-gentle {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-4px); }

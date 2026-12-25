@@ -44,7 +44,6 @@ For MOHE grant resubmissions:
 - Update the researcher profile if new publications have appeared since last submission
 - If the research direction has evolved, clearly articulate what changed and why
 - Consider changing the research title slightly to signal substantive revision to reviewers
-- Resubmission success rates for FRGS are typically higher than first-submission rates
 {{/if}}
 
 ## INSTRUCTIONS

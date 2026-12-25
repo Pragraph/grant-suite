@@ -61,7 +61,7 @@ const STEP_META: Record<number, StepMeta> = {
   },
   4: {
     icon: Zap,
-    description: "Design a multi-dimensional impact framework that maximizes your proposal's appeal.",
+    description: "Design a multi-dimensional impact framework for your proposal.",
   },
   5: {
     icon: Layers,

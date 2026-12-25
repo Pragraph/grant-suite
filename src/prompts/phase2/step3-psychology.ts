@@ -55,8 +55,8 @@ For Malaysian MOHE grants (FRGS, PRGS, TRGS, LRGS, PPRN), the evaluation panel h
 - Strong emphasis on capacity building (postgraduate training counts heavily)
 - National service framing resonates — position research as serving Malaysia's development
 - Publications in indexed journals (Scopus/WoS) are expected as key outputs
-- Prior grant completion rate is checked (threshold is 75% as of Pindaan 2025) — address any gaps proactively
-- For GET: evaluators check the lifetime project cap (max 3 GET projects as PI) — address any prior GET/FRGS track record proactively
+- Prior grant completion is checked. FRGS asks for at least 75% (Pindaan 2025). GET asks for earlier projects to be fully complete, KPIs included. Address any gaps proactively
+- For GET: evaluators check the lifetime project cap (max 3 projects as PI, FRGS and GET counted together). Address any prior GET/FRGS track record proactively
 - ROV is a paradigm shift — evaluators expect a concrete return-on-investment narrative, not vague impact claims
 - Industry collaboration evidence is scrutinized: a generic LOI with no specific commitments will weaken the score
 {{/if}}

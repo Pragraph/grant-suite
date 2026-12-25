@@ -30,7 +30,7 @@ const scrollToSection = (id: string) => {
 // Landing page uses simplified, accessible descriptions (overrides PHASES.description)
 const phaseDescriptions = [
   "Find your research direction and match it with the right grant opportunity.",
-  "Build a winning strategy based on what evaluators actually look for.",
+  "Plan your strategy around what the funder and its evaluators ask for.",
   "Design your methodology, timeline, and feasibility plan.",
   "Assemble your team and build a justified, line-by-line budget.",
   "Write every section of your proposal with AI-assisted precision.",
@@ -49,13 +49,13 @@ const features = [
     icon: Zap,
     title: "Smart Prompt Compilation",
     description:
-      "Your project details are automatically woven into expert-crafted AI prompts. Copy them into any AI tool — ChatGPT, Claude, Gemini — and get structured, grant-ready output every time.",
+      "Your project details are automatically woven into expert-crafted AI prompts. Copy them into any AI tool, such as ChatGPT, Claude or Gemini, and get a structured draft to work from.",
   },
   {
     icon: Brain,
     title: "Evaluator Psychology Engine",
     description:
-      "16 evidence-based persuasion strategies are embedded into your proposal. Each section is engineered to score higher with real grant reviewers — not just sound impressive.",
+      "The prompts use 16 persuasion principles, so that each section speaks to the questions a grant reviewer is likely to ask.",
   },
   {
     icon: FileOutput,
@@ -63,21 +63,6 @@ const features = [
     description:
       "Every phase produces a document that feeds the next. Track your progress, version your outputs, and export a complete proposal package when you are ready to submit.",
   },
-];
-
-// ─── University data ────────────────────────────────────────────────────────
-
-const universities = [
-  { name: "Universiti Malaya", logo: "https://upload.wikimedia.org/wikipedia/en/thumb/8/8f/University_of_Malaya_logo.svg/1280px-University_of_Malaya_logo.svg.png" },
-  { name: "UKM", logo: "https://www.ukm.my/pendaftar/wp-content/uploads/2021/08/ukm-logo-CB9D755C75-seeklogo.com_.png" },
-  { name: "USM", logo: "https://dsxi.perdanauniversity.edu.my/wp-content/uploads/2017/01/logo-usm-baru-transparent.png" },
-  { name: "UTM", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/UTM-LOGO-FULL.png/1280px-UTM-LOGO-FULL.png" },
-  { name: "UPM", logo: "https://uc.searca.org/templates/yootheme/cache/bb/UPM-revised%20logo-bbcf002e.png" },
-  { name: "UiTM", logo: "https://korporat.uitm.edu.my/images/download/2019/LogoUiTM.png" },
-  { name: "UNIMAS", logo: "https://www.unimas.my/images/logo/glow2.png" },
-  { name: "IIUM", logo: "https://office.iium.edu.my/ocap/wp-content/uploads/sites/2/2023/08/logo-IIUM-ori-768x225-1.png" },
-  { name: "UniSZA", logo: "https://www.unisza.edu.my/images/logo/logo-unisza.png" },
-  { name: "UMS", logo: "https://www.ums.edu.my/v5/images/logo-ums.png" },
 ];
 
 // ─── Stats data ─────────────────────────────────────────────────────────────
@@ -166,16 +151,16 @@ export default function LandingPage() {
             className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 tracking-tight leading-tight mb-5"
             style={{ fontFamily: "'Playfair Display', serif" }}
           >
-            Win research grants with{" "}
+            Write your grant proposal{" "}
             <br />
             <span
   className="text-gradient-blue"
   style={{ background: "linear-gradient(135deg, #2B49C7, #5A7CEB)", WebkitBackgroundClip: "text", backgroundClip: "text" }}
->AI-guided precision</span>
+>with AI guidance</span>
           </h1>
 
           <p className="text-lg text-gray-500 max-w-2xl mx-auto leading-relaxed mb-8">
-            An easy-to-follow 7-phase system — from topic discovery to submission
+            An easy-to-follow 7-phase system, from topic discovery to submission
             preparation and resubmission. No guesswork, no blank pages.
           </p>
 
@@ -197,31 +182,6 @@ export default function LandingPage() {
 
         {/* Bottom fade */}
         <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-b from-transparent to-white" />
-      </section>
-
-      {/* ── SECTION 3: Trusted by Scholars ─────────────────────────────────── */}
-      <section className="bg-white py-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <p className="text-center text-sm font-medium text-gray-500 uppercase tracking-wider mb-8">
-            Trusted by researchers across Malaysia&apos;s top universities
-          </p>
-
-          <div className="overflow-hidden py-8">
-            <div className="logo-track">
-              {[...universities, ...universities].map((uni, i) => (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  key={`${uni.name}-${i}`}
-                  src={uni.logo}
-                  alt={uni.name}
-                  title={uni.name}
-                  className="h-12 max-w-[160px] object-contain opacity-60 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-300 flex-shrink-0"
-                  loading="lazy"
-                />
-              ))}
-            </div>
-          </div>
-        </div>
       </section>
 
       {/* ── SECTION 4: See It In Action ────────────────────────────────────── */}
@@ -249,7 +209,7 @@ export default function LandingPage() {
             Seven phases. One complete system.
           </h2>
           <p className="text-gray-500 max-w-xl mx-auto">
-            Guiding you to complete your research grant proposal — from topic
+            Guiding you to complete your research grant proposal, from topic
             discovery to submission preparation.
           </p>
 
@@ -298,7 +258,7 @@ export default function LandingPage() {
             Built different
           </h2>
           <p className="text-gray-500 max-w-2xl mx-auto">
-            Not another AI wrapper. A systematic, research-backed proposal-building engine.
+            Not another AI wrapper. A systematic way to build your proposal, one phase at a time.
           </p>
 
           <div className="max-w-5xl mx-auto mt-14 grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -339,7 +299,7 @@ export default function LandingPage() {
             Start building your proposal today
           </h2>
           <p className="text-gray-500 mb-8">
-            Free to use. No account needed. No API keys required. Your data never leaves your browser.
+            Free to use. No account needed. No API keys required. Your data stays in your browser until you copy a prompt into an AI tool.
           </p>
           <Link
             href="/projects"
@@ -407,7 +367,7 @@ export default function LandingPage() {
 
             {/* Right: Privacy note */}
             <p className="text-gray-400 text-sm max-w-xs">
-              Research Grant Suite runs entirely in your browser. Your proposals, grant data, and research details never leave your device — nothing is stored on any server.
+              Research Grant Suite runs entirely in your browser. Your proposals, grant data, and research details stay on your device until you copy them into an AI tool. We do not store them on any server.
             </p>
           </div>
 

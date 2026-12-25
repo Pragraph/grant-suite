@@ -222,7 +222,7 @@ Budget table row labels often have embedded constraints. Parse into machine-read
 |---|---|
 | "Maksimum X%" / "Maximum X%" | \`group_constraints.max_percent_of_total: X\` |
 | "Siling RM Y" / "Up to RM Y" | \`row_constraints.max_amount: Y, currency: "MYR"\` |
-| "RM Y/seorang untuk Z tahun" | \`row_constraints.per_person_per_year_max: Y, max_duration_years: Z, currency: "MYR"\` |
+| "RM Y/seorang untuk Z tahun" | \`row_constraints.per_person_per_month_max: Y, max_duration_years: Z, currency: "MYR"\` (MOHE student pay is a monthly ceiling) |
 
 Unknown phrasings: capture in \`row_constraints.notes\` as freeform string, mark \`extraction_confidence: "low"\` on the row.
 

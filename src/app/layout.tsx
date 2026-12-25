@@ -26,8 +26,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Research Grant Suite — AI-Powered Research Grant Proposal Builder',
-  description: 'Build winning research grant proposals with a 7-phase AI-guided system. From topic discovery to submission preparation. Free and open-source.',
+  title: 'Research Grant Suite: AI-Powered Research Grant Proposal Builder',
+  description: 'Build research grant proposals with a 7-phase AI-guided system. From topic discovery to submission preparation. Free and open-source.',
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
