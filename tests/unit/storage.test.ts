@@ -119,18 +119,18 @@ describe("Storage — Project CRUD", () => {
     expect(storage.getProject("nonexistent")).toBeNull();
   });
 
-  it("deleteProject removes the project", () => {
+  it("deleteProject removes the project", async () => {
     const project = makeProject({ id: "p1" });
     storage.saveProject(project);
-    storage.deleteProject("p1");
+    await storage.deleteProject("p1");
     expect(storage.getProjects()).toHaveLength(0);
   });
 
-  it("deleteProject cleans up progress data", () => {
+  it("deleteProject cleans up progress data", async () => {
     const project = makeProject({ id: "p1" });
     storage.saveProject(project);
     storage.updateProgress("p1", 1, 1, "complete");
-    storage.deleteProject("p1");
+    await storage.deleteProject("p1");
     const progress = storage.getProgress("p1");
     expect(progress.phases).toEqual({});
   });
@@ -247,7 +247,7 @@ describe("Storage — Export / Import", () => {
     const json = await storage.exportAllData();
     const data = JSON.parse(json);
 
-    expect(data.version).toBe(1);
+    expect(data.version).toBe(2);
     expect(data.exportedAt).toBeDefined();
     expect(data.projects).toHaveLength(1);
     expect(data.projects[0].id).toBe("p1");

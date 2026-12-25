@@ -10,7 +10,7 @@ import type {
   SectionStatus,
 } from "./types";
 
-const WORKSPACE_PREFIX = "grant-suite-phase5-workspace-";
+export const WORKSPACE_PREFIX = "grant-suite-phase5-workspace-";
 
 function workspaceKey(projectId: string): string {
   return `${WORKSPACE_PREFIX}${projectId}`;

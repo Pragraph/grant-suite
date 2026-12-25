@@ -8,6 +8,15 @@ import type {
   StepStatus,
 } from "./types";
 import { STORAGE_KEYS } from "./types";
+import {
+  APP_KEY_PREFIX,
+  collectSavedWork,
+  parseSavedWork,
+  removeProjectData,
+  removeStoredKeys,
+  type RestorableWork,
+  type SavedWork,
+} from "./project-data";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -34,11 +43,17 @@ const DEFAULT_SETTINGS: AppSettings = {
   defaultExportFormat: "md",
 };
 
+// Version 2 adds `savedWork`: finished drafts, prompts, form inputs and form
+// files. Version 1 files do not have it and are still read.
+const BACKUP_VERSION = 2;
+
 interface ImportData {
   projects: Project[];
-  settings: AppSettings;
+  /** Null when the file is a backup of one project, which carries no settings. */
+  settings: AppSettings | null;
   progress: Record<string, PhaseProgress>;
   documents: Record<string, Document[]>;
+  savedWork: Record<string, RestorableWork>;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -106,6 +121,16 @@ function assertDocumentMap(value: unknown): Record<string, Document[]> {
   return documentMap;
 }
 
+function parseSavedWorkMap(
+  projects: Project[],
+  value: unknown,
+): Record<string, RestorableWork> {
+  if (!isRecord(value)) return {};
+  return Object.fromEntries(
+    projects.map((project) => [project.id, parseSavedWork(project.id, value[project.id])]),
+  );
+}
+
 function parseImportData(json: string): ImportData {
   const parsed = JSON.parse(json) as unknown;
   if (!isRecord(parsed)) {
@@ -116,13 +141,14 @@ function parseImportData(json: string): ImportData {
     const project = assertProject(parsed.project);
     return {
       projects: [project],
-      settings: DEFAULT_SETTINGS,
+      settings: null,
       progress: parsed.progress ? { [project.id]: parsed.progress as PhaseProgress } : {},
       documents: {
         [project.id]: Array.isArray(parsed.documents)
           ? parsed.documents.map(assertDocument)
           : [],
       },
+      savedWork: parseSavedWorkMap([project], parsed.savedWork),
     };
   }
 
@@ -130,11 +156,13 @@ function parseImportData(json: string): ImportData {
     throw new Error("Backup file must include a projects array.");
   }
 
+  const projects = parsed.projects.map(assertProject);
   return {
-    projects: parsed.projects.map(assertProject),
+    projects,
     settings: assertSettings(parsed.settings),
     progress: assertProgressMap(parsed.progress),
     documents: assertDocumentMap(parsed.documents),
+    savedWork: parseSavedWorkMap(projects, parsed.savedWork),
   };
 }
 
@@ -162,13 +190,12 @@ export const storage = {
     writeJSON(STORAGE_KEYS.PROJECTS, projects);
   },
 
-  deleteProject(id: string): void {
+  // The stored files go first: if that fails, the project stays listed and the
+  // delete can be tried again.
+  async deleteProject(id: string): Promise<void> {
+    await removeProjectData(id);
     const projects = this.getProjects().filter((p) => p.id !== id);
     writeJSON(STORAGE_KEYS.PROJECTS, projects);
-    // Clean up related data
-    localStorage.removeItem(STORAGE_KEYS.PROGRESS_PREFIX + id);
-    // Clean up IndexedDB documents
-    this._deleteProjectDocuments(id);
   },
 
   // ── Documents (IndexedDB — large content) ─────────────────────────────
@@ -230,13 +257,17 @@ export const storage = {
       .sort((a, b) => b.version - a.version);
   },
 
-  async _deleteProjectDocuments(projectId: string): Promise<void> {
-    const allKeys = await keys();
-    const prefix = `${STORAGE_KEYS.DOCUMENTS_PREFIX}${projectId}/`;
-    for (const key of allKeys) {
-      if (typeof key === "string" && key.startsWith(prefix)) {
-        await del(key);
+  // Merging an older backup can bring back a version that was current then.
+  async _keepNewestVersionCurrent(projectId: string): Promise<void> {
+    const current = (await this.getDocuments(projectId))
+      .filter((d) => d.isCurrent)
+      .sort((a, b) => b.version - a.version || b.createdAt.localeCompare(a.createdAt));
+    const seen = new Set<string>();
+    for (const doc of current) {
+      if (seen.has(doc.canonicalName)) {
+        await this._setDocumentRaw(projectId, { ...doc, isCurrent: false });
       }
+      seen.add(doc.canonicalName);
     }
   },
 
@@ -279,16 +310,35 @@ export const storage = {
     const projects = this.getProjects();
     const settings = this.getSettings();
 
-    const allProgress: Record<string, PhaseProgress> = {};
-    const allDocuments: Record<string, Document[]> = {};
+    const progress: Record<string, PhaseProgress> = {};
+    const documents: Record<string, Document[]> = {};
+    const savedWork: Record<string, SavedWork> = {};
 
     for (const project of projects) {
-      allProgress[project.id] = this.getProgress(project.id);
-      allDocuments[project.id] = await this.getDocuments(project.id);
+      progress[project.id] = this.getProgress(project.id);
+      documents[project.id] = await this.getDocuments(project.id);
+      savedWork[project.id] = await collectSavedWork(project.id);
     }
 
     return JSON.stringify(
-      { version: 1, exportedAt: new Date().toISOString(), projects, settings, progress: allProgress, documents: allDocuments },
+      { version: BACKUP_VERSION, exportedAt: new Date().toISOString(), projects, settings, progress, documents, savedWork },
+      null,
+      2
+    );
+  },
+
+  async exportProjectData(projectId: string): Promise<string> {
+    const project = this.getProject(projectId);
+    if (!project) throw new Error("This project was not found.");
+    return JSON.stringify(
+      {
+        version: BACKUP_VERSION,
+        exportedAt: new Date().toISOString(),
+        project,
+        documents: await this.getDocuments(projectId),
+        progress: this.getProgress(projectId),
+        savedWork: { [projectId]: await collectSavedWork(projectId) },
+      },
       null,
       2
     );
@@ -301,35 +351,43 @@ export const storage = {
   async importData(json: string): Promise<void> {
     const data = parseImportData(json);
 
-    writeJSON(STORAGE_KEYS.PROJECTS, data.projects);
-    writeJSON(STORAGE_KEYS.SETTINGS, data.settings);
+    for (const [projectId, docs] of Object.entries(data.documents)) {
+      for (const doc of docs) {
+        await this._setDocumentRaw(projectId, doc);
+      }
+      await this._keepNewestVersionCurrent(projectId);
+    }
+
+    for (const work of Object.values(data.savedWork)) {
+      for (const { key, value } of work.stored) {
+        await set(key, value);
+      }
+      for (const [key, text] of Object.entries(work.entries)) {
+        localStorage.setItem(key, text);
+      }
+    }
 
     for (const [projectId, progress] of Object.entries(data.progress)) {
       writeJSON(STORAGE_KEYS.PROGRESS_PREFIX + projectId, progress);
     }
 
-    for (const [projectId, docs] of Object.entries(data.documents)) {
-      for (const doc of docs) {
-        await this._setDocumentRaw(projectId, doc);
-      }
-    }
+    // Projects that are not in the file stay.
+    const importedIds = new Set(data.projects.map((p) => p.id));
+    const kept = this.getProjects().filter((p) => !importedIds.has(p.id));
+    writeJSON(STORAGE_KEYS.PROJECTS, [...kept, ...data.projects]);
+    if (data.settings) writeJSON(STORAGE_KEYS.SETTINGS, data.settings);
   },
 
   async clearAllData(): Promise<void> {
     const keysToRemove: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key?.startsWith("grant-suite-")) {
+      if (key?.startsWith(APP_KEY_PREFIX)) {
         keysToRemove.push(key);
       }
     }
     keysToRemove.forEach((k) => localStorage.removeItem(k));
-    const allKeys = await keys();
-    for (const key of allKeys) {
-      if (typeof key === "string" && key.startsWith(STORAGE_KEYS.DOCUMENTS_PREFIX)) {
-        await del(key);
-      }
-    }
+    await removeStoredKeys((key) => key.startsWith(APP_KEY_PREFIX));
   },
 
   // ── Phase / Step Reset Helpers ────────────────────────────────────────
@@ -372,6 +430,7 @@ export const storage = {
     if (typeof window === "undefined") return;
 
     const executorPrefix = `grant-suite-executor-${projectId}-${phase}-`;
+    const wizardPrefix = `grant-suite-wizard-${projectId}-`; // Phase 1 methods
     const phasePrefix = `grant-suite-phase${phase}-`;
     const phaseSuffix = `-${projectId}`;
 
@@ -379,7 +438,7 @@ export const storage = {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
       if (!key) continue;
-      if (key.startsWith(executorPrefix)) {
+      if (key.startsWith(executorPrefix) || (phase === 1 && key.startsWith(wizardPrefix))) {
         keysToRemove.push(key);
       } else if (key.startsWith(phasePrefix) && key.endsWith(phaseSuffix)) {
         keysToRemove.push(key);

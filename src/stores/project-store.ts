@@ -20,7 +20,7 @@ interface ProjectState {
     data: Omit<Project, "id" | "createdAt" | "updatedAt" | "currentStep" | "status" | "metadata"> & { currentPhase?: number }
   ) => Project;
   updateProject: (id: string, updates: Partial<Project>) => void;
-  deleteProject: (id: string) => void;
+  deleteProject: (id: string) => Promise<void>;
   setActiveProject: (id: string | null) => void;
 }
 
@@ -73,8 +73,8 @@ export const useProjectStore = create<ProjectState>()(
         });
       },
 
-      deleteProject: (id) => {
-        storage.deleteProject(id);
+      deleteProject: async (id) => {
+        await storage.deleteProject(id);
         const projects = storage.getProjects();
         const activeId = get().activeProjectId;
         set({

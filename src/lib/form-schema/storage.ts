@@ -4,8 +4,8 @@
 import { get, set, del, keys } from "idb-keyval";
 import type { FormSchema } from "./types";
 
-const SCHEMA_PREFIX = "grant-suite-form-schema-";
-const FILE_PREFIX = "grant-suite-form-file-";
+export const SCHEMA_PREFIX = "grant-suite-form-schema-";
+export const FILE_PREFIX = "grant-suite-form-file-";
 
 function schemaKey(projectId: string): string {
   return `${SCHEMA_PREFIX}${projectId}`;

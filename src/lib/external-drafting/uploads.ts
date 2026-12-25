@@ -6,7 +6,7 @@
 import { get, set, del, keys } from "idb-keyval";
 import { nanoid } from "nanoid";
 
-const DRAFT_PREFIX = "grant-suite-completed-draft-";
+export const DRAFT_PREFIX = "grant-suite-completed-draft-";
 
 export type CompletedDraftKind = "docx" | "md";
 

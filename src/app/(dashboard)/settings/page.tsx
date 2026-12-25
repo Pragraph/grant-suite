@@ -23,6 +23,7 @@ import { useUiStore } from "@/stores/ui-store";
 import { useProjectStore } from "@/stores/project-store";
 import { useTheme } from "@/components/providers/theme-provider";
 import { storage } from "@/lib/storage";
+import { isCompletedDraftKey } from "@/lib/project-data";
 import type { AppSettings, Project, Document } from "@/lib/types";
 
 import { Button } from "@/components/ui/button";
@@ -84,7 +85,7 @@ interface ProjectInfo {
 
 export default function SettingsPage() {
   const { setBreadcrumbs, setActions, setSidebarMode } = useUiStore();
-  const { projects, loadProjects } = useProjectStore();
+  const { projects, loadProjects, deleteProject } = useProjectStore();
   const { setTheme: applyTheme } = useTheme();
 
   // ── Settings state ───────────────────────────────────────────────────────
@@ -100,6 +101,7 @@ export default function SettingsPage() {
     json: string;
     projectCount: number;
     documentCount: number;
+    draftCount: number;
   } | null>(null);
   const [importMode, setImportMode] = useState<"merge" | "replace">("merge");
   const [clearStep, setClearStep] = useState<0 | 1 | 2>(0);
@@ -175,31 +177,27 @@ export default function SettingsPage() {
   const exportProject = async (projectId: string) => {
     const project = storage.getProject(projectId);
     if (!project) return;
-    const docs = await storage.getDocuments(projectId);
-    const progress = storage.getProgress(projectId);
-    const data = JSON.stringify(
-      {
-        version: 1,
-        exportedAt: new Date().toISOString(),
-        project,
-        documents: docs,
-        progress,
-      },
-      null,
-      2
-    );
-    downloadJSON(
-      data,
-      `${project.title.replace(/\s+/g, "-").toLowerCase()}-backup.json`
-    );
+    try {
+      downloadJSON(
+        await storage.exportProjectData(projectId),
+        `${project.title.replace(/\s+/g, "-").toLowerCase()}-backup.json`
+      );
+    } catch (err) {
+      console.error("Project export failed", err);
+      toast.error("The project could not be exported. Please try again.");
+    }
   };
 
   // ── Delete single project ───────────────────────────────────────────────
 
-  const confirmDeleteProject = () => {
+  const confirmDeleteProject = async () => {
     if (deleteProjectId) {
-      storage.deleteProject(deleteProjectId);
-      loadProjects();
+      try {
+        await deleteProject(deleteProjectId);
+      } catch (err) {
+        console.error("Project delete failed", err);
+        toast.error("The project could not be deleted. Please try again.");
+      }
       refreshStorageInfo();
     }
     setDeleteProjectId(null);
@@ -208,9 +206,16 @@ export default function SettingsPage() {
   // ── Export all data ──────────────────────────────────────────────────────
 
   const exportAll = async () => {
-    const data = await storage.exportAllData();
     const date = new Date().toISOString().slice(0, 10);
-    downloadJSON(data, `grant-suite-backup-${date}.json`);
+    try {
+      downloadJSON(
+        await storage.exportAllData(),
+        `grant-suite-backup-${date}.json`
+      );
+    } catch (err) {
+      console.error("Backup export failed", err);
+      toast.error("The backup could not be made. Please try again.");
+    }
   };
 
   // ── Import data ──────────────────────────────────────────────────────────
@@ -228,7 +233,12 @@ export default function SettingsPage() {
           (sum: number, docs: Document[]) => sum + docs.length,
           0
         );
-        setImportPreview({ json, projectCount, documentCount });
+        const draftCount = Object.values(parsed.savedWork).reduce(
+          (sum, work) =>
+            sum + work.stored.filter((s) => isCompletedDraftKey(s.key)).length,
+          0
+        );
+        setImportPreview({ json, projectCount, documentCount, draftCount });
         setImportMode("merge");
       } catch (err) {
         toast.error(
@@ -244,11 +254,18 @@ export default function SettingsPage() {
 
   const confirmImport = async () => {
     if (!importPreview) return;
-    storage.validateImportData(importPreview.json);
-    if (importMode === "replace") {
-      await storage.clearAllData();
+    try {
+      storage.validateImportData(importPreview.json);
+      if (importMode === "replace") {
+        await storage.clearAllData();
+      }
+      await storage.importData(importPreview.json);
+    } catch (err) {
+      console.error("Backup import failed", err);
+      toast.error(
+        "The backup could not be restored in full. Keep the file and try again."
+      );
     }
-    await storage.importData(importPreview.json);
     loadProjects();
     refreshStorageInfo();
     setImportPreview(null);
@@ -538,7 +555,7 @@ export default function SettingsPage() {
                     Danger Zone
                   </CardTitle>
                   <CardDescription>
-                    Irreversible actions — proceed with caution
+                    These actions cannot be undone
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -548,7 +565,8 @@ export default function SettingsPage() {
                         Clear All Data
                       </p>
                       <p className="text-xs text-muted-foreground mt-0.5">
-                        Permanently delete all projects, documents, and settings
+                        Permanently delete all projects, documents, uploaded
+                        drafts, and settings
                       </p>
                     </div>
                     <Button
@@ -578,8 +596,10 @@ export default function SettingsPage() {
           <DialogHeader>
             <DialogTitle>Delete Project</DialogTitle>
             <DialogDescription>
-              This will permanently delete this project and all its documents
-              and progress. This action cannot be undone.
+              This removes the project from this browser: its documents,
+              uploaded drafts and forms, saved prompts and progress. It cannot
+              be undone. Files you downloaded and text you pasted into an AI
+              tool are not removed.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -623,6 +643,13 @@ export default function SettingsPage() {
                 </span>{" "}
                 document
                 {(importPreview?.documentCount ?? 0) !== 1 ? "s" : ""}
+              </p>
+              <p className="text-foreground">
+                <span className="font-medium">
+                  {importPreview?.draftCount ?? 0}
+                </span>{" "}
+                finished draft
+                {(importPreview?.draftCount ?? 0) !== 1 ? "s" : ""}
               </p>
             </div>
             <div className="space-y-2">
@@ -683,8 +710,9 @@ export default function SettingsPage() {
               Clear All Data
             </DialogTitle>
             <DialogDescription>
-              This will permanently delete all projects, documents, progress,
-              and settings. This action cannot be undone.
+              This will permanently delete all projects, documents, uploaded
+              drafts, saved prompts, progress, and settings from this browser.
+              This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

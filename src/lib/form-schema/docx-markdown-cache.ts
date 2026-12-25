@@ -3,7 +3,7 @@
 
 import { get, set, del, keys } from "idb-keyval";
 
-const CACHE_PREFIX = "grant-suite-docx-markdown-";
+export const CACHE_PREFIX = "grant-suite-docx-markdown-";
 
 function cacheKey(projectId: string, filename: string): string {
   return `${CACHE_PREFIX}${projectId}:${filename}`;

@@ -12,6 +12,7 @@ import {
   Download,
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { toast } from "sonner";
 
 import { useProjectStore } from "@/stores/project-store";
 import { useUiStore } from "@/stores/ui-store";
@@ -60,9 +61,14 @@ export default function ProjectsPage() {
     setDeleteDialogOpen(true);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (projectToDelete) {
-      deleteProject(projectToDelete);
+      try {
+        await deleteProject(projectToDelete);
+      } catch (err) {
+        console.error("Project delete failed", err);
+        toast.error("The project could not be deleted. Please try again.");
+      }
     }
     setDeleteDialogOpen(false);
     setProjectToDelete(null);
@@ -75,9 +81,14 @@ export default function ProjectsPage() {
   const handleExport = async (id: string) => {
     const project = projects.find((p) => p.id === id);
     if (!project) return;
-    const docs = await storage.getDocuments(id);
-    const progress = storage.getProgress(id);
-    const data = JSON.stringify({ project, documents: docs, progress }, null, 2);
+    let data: string;
+    try {
+      data = await storage.exportProjectData(id);
+    } catch (err) {
+      console.error("Project export failed", err);
+      toast.error("The project could not be exported. Please try again.");
+      return;
+    }
     const blob = new Blob([data], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -241,8 +252,10 @@ export default function ProjectsPage() {
           <DialogHeader>
             <DialogTitle>Delete Project</DialogTitle>
             <DialogDescription>
-              This action cannot be undone. All project data, documents, and
-              progress will be permanently deleted.
+              This removes the project from this browser: its documents,
+              uploaded drafts and forms, saved prompts and progress. It cannot
+              be undone. Files you downloaded and text you pasted into an AI
+              tool are not removed.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
