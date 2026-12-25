@@ -28,7 +28,7 @@ Grant Suite is a **local-first** writing tool. No API keys, no accounts, no subs
 4. **Refine** with follow-up prompts or manual editing
 5. **Export** finished documents as Markdown, DOCX, or ZIP
 
-Your data never leaves your browser. Everything is stored in localStorage and IndexedDB.
+Your data stays in your browser, in localStorage and IndexedDB, until you copy a prompt into an AI tool.
 
 ## Tech stack
 

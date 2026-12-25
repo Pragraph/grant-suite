@@ -361,7 +361,7 @@ export default function LandingPage() {
                 rel="noopener noreferrer"
                 className="text-gray-400 hover:text-white transition-colors text-sm no-underline"
               >
-                Buy Access
+                Workcyte
               </a>
             </div>
 
